@@ -4,6 +4,24 @@ CLI that pulls data from TickTick, scores daily GTD hygiene, and sends reports t
 
 The score (“parrots”) is a weighted balance of completed tasks minus inbox and stale backlog debt. A 7-day text heatmap shows trends; a daily worker posts the report on a schedule and responds to bot commands.
 
+## Table of contents
+
+- [Features](#features)
+- [Scoring](#scoring)
+- [Quick start](#quick-start)
+- [CLI commands](#cli-commands)
+  - [Heatmap](#heatmap)
+  - [Sync](#sync)
+- [Configuration](#configuration)
+  - [Telegram setup](#telegram-setup)
+- [Daily worker](#daily-worker)
+- [Docker](#docker)
+- [Data layout](#data-layout)
+- [Development](#development)
+- [License](#license)
+
+<a id="features"></a>
+
 ## Features
 
 - **TickTick OAuth** — read tasks, projects, and completed items via the official Open API
@@ -12,6 +30,8 @@ The score (“parrots”) is a weighted balance of completed tasks minus inbox a
 - **Telegram bot** — scheduled daily report plus on-demand `/today` / `/stats`
 - **Local storage** — OAuth tokens, snapshots, completed events, and daily metrics in `data/`
 - **Docker** — single-container worker with persistent volume
+
+<a id="scoring"></a>
 
 ## Scoring
 
@@ -36,6 +56,8 @@ HEATMAP_BACKLOG_TAG=беклог
 
 Historical days are read from `data/daily-metrics.json`. Today is always computed live from TickTick. Run `metrics:capture-yesterday` after midnight to persist yesterday’s snapshot.
 
+<a id="quick-start"></a>
+
 ## Quick start
 
 ```bash
@@ -50,6 +72,8 @@ node dist/index.js auth:init --code OAUTH_CODE
 
 node dist/index.js worker:daily
 ```
+
+<a id="cli-commands"></a>
 
 ## CLI commands
 
@@ -69,6 +93,8 @@ node dist/index.js completed:recent --days 30 --limit 50
 node dist/index.js import:completed-text --year 2026 --file completed.txt
 ```
 
+<a id="heatmap"></a>
+
 ### Heatmap
 
 `heatmap:7days` prints a 7-day ASCII heatmap. Past days use stored observations; today is live. Use `--backfill` to heuristically reconstruct missing days from the current task snapshot (approximate, for debugging only).
@@ -80,6 +106,8 @@ Stale backlog tasks include debug lines when details are stored:
   → backlog: score 3: Task title [Project] (6d, mod 2026-05-28)
 ```
 
+<a id="sync"></a>
+
 ### Sync
 
 `sync` saves an active-task snapshot and detects newly completed tasks by diffing snapshots. TickTick’s Open API has no “recent completions” feed for all projects, so `completed:recent` uses `POST /open/v1/task/completed` separately.
@@ -89,6 +117,8 @@ If TickTick returns many `500` errors, slow down:
 ```bash
 node dist/index.js sync --concurrency 1 --delay-ms 1000
 ```
+
+<a id="configuration"></a>
 
 ## Configuration
 
@@ -106,6 +136,8 @@ Copy `.env.example` to `.env`. Real environment variables override `.env` values
 | `TELEGRAM_CHAT_ID` | Target chat (private or group) |
 | `DAILY_REPORT_TIME` | Default `21:30` in `APP_TIMEZONE` |
 
+<a id="telegram-setup"></a>
+
 ### Telegram setup
 
 1. Create a bot via `@BotFather`.
@@ -115,6 +147,8 @@ Copy `.env.example` to `.env`. Real environment variables override `.env` values
 5. Set `TELEGRAM_CHAT_ID` to that value (group IDs are negative).
 
 In groups with **privacy mode** enabled, address the bot explicitly: `/today@your_bot_name`.
+
+<a id="daily-worker"></a>
 
 ## Daily worker
 
@@ -129,6 +163,8 @@ In groups with **privacy mode** enabled, address the bot explicitly: `/today@you
 | `/help`, `/start` | Command list |
 
 Run **exactly one** worker instance per bot token. Multiple replicas will fight over Telegram updates.
+
+<a id="docker"></a>
 
 ## Docker
 
@@ -146,6 +182,8 @@ For Coolify or similar:
 - Set env vars from `.env.example`
 - **Replicas: 1**
 
+<a id="data-layout"></a>
+
 ## Data layout
 
 ```
@@ -157,12 +195,16 @@ data/
   snapshots/            # active-task snapshots from sync
 ```
 
+<a id="development"></a>
+
 ## Development
 
 ```bash
 npm test    # build + run tests
 npm run build
 ```
+
+<a id="license"></a>
 
 ## License
 
