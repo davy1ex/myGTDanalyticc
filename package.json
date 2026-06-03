@@ -1,0 +1,20 @@
+{
+  "name": "my-gtd-analyticc",
+  "version": "0.1.0",
+  "description": "TickTick productivity analytics CLI",
+  "type": "module",
+  "bin": {
+    "gtd-analytics": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

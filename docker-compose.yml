@@ -1,0 +1,9 @@
+services:
+  gtd-analytics:
+    build: .
+    command: ["node", "dist/index.js", "worker:daily"]
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
